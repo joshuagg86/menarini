@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alflorex - Registro de Asistentes</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --alflorex-blue: #0066a7;
+      --alflorex-btn-hover: #00558c;
+      --glass-card-bg: rgba(255, 255, 255, 0.9);
+      --glass-border: rgba(255, 255, 255, 0.6);
+      --text-main: #004d80;
+      --text-muted: #557c96;
+      --input-bg: #eef4f8;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      box-sizing: border-box;
+      background: url('bg_alflorex.jpg') no-repeat center bottom fixed;
+      background-size: 100% 100%;
+    }
+
+    .main-content {
+      flex: 1 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .rsvp-card {
+      width: 100%;
+      max-width: 600px;
+      background: rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: 0 15px 35px rgba(0, 50, 90, 0.1);
+      padding: 2.5rem 2.2rem;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    /* --- CONTENEDOR DE LOGOS SUPERIORES --- */
+    .brand-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .top-products-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 340px;
+      margin-bottom: 1rem;
+    }
+
+    .logo-product {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .logo-infinite {
+      max-width: 630px;
+      width: 100%;
+      height: auto;
+      margin-top: 0.5rem;
+    }
+
+    .fade-wrapper {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .fade-out {
+      opacity: 0;
+      transform: translateY(-20px);
+      display: none !important;
+    }
+
+    .field-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .field-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      background: var(--input-bg);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: #333333;
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: var(--alflorex-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(0, 102, 167, 0.15);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.95rem 2rem;
+      background: var(--alflorex-blue);
+      color: #ffffff;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 12px rgba(0, 102, 167, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-submit:hover {
+      background: var(--alflorex-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--alflorex-blue);
+      color: white;
+      margin-top: 1.5rem;
+    }
+
+    .alert-error {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid #ef4444;
+      color: #c53030;
+      text-align: center;
+    }
+
+    .hidden { 
+      display: none !important; 
+    }
+
+    .success-screen {
+      display: none;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+    }
+
+    .success-screen.visible {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .formatted-text {
+      color: #334e68;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 1.25rem;
+    }
+
+    .folio-box {
+      background: var(--alflorex-blue);
+      padding: 1.2rem;
+      border-radius: 16px;
+      margin: 1.5rem auto;
+      max-width: 320px;
+    }
+
+    .folio-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 0.3rem;
+    }
+
+    .folio-code {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+
+    .success-icon-svg {
+      width: 64px;
+      height: 64px;
+      display: block;
+      margin: 0 auto 1.25rem auto;
+    }
+
+    .svg-circle {
+      stroke: #2ec4b6;
+      stroke-width: 3;
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      fill: none;
+      animation: stroke-anim 0.6s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+
+    .svg-check {
+      stroke: #2ec4b6;
+      stroke-width: 4;
+      stroke-linecap: round;
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      fill: none;
+      animation: check-anim 0.4s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+    }
+
+    @keyframes stroke-anim { 100% { stroke-dashoffset: 0; } }
+    @keyframes check-anim { 100% { stroke-dashoffset: 0; } }
+
+    /* --- PLECA INFERIOR / FOOTER CON LOGOS --- */
+    .site-footer {
+      flex-shrink: 0;
+      background: #ffffff;
+      border-top: 1px solid #e1e8ed;
+      width: 100%;
+      padding: 1rem 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .footer-logos-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3rem; /* Espacio entre Menarini y Alflorex */
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .logo-footer-menarini {
+      height: 35px;
+      width: auto;
+    }
+
+    .logo-footer-alflorex {
+      height: 30px;
+      width: auto;
+    }
+
+    @media (max-width: 600px) {
+      .rsvp-card {
+        padding: 2rem 1.25rem;
+        border-radius: 20px;
+        margin: 0 0.5rem;
+      }
+      .footer-logos-container {
+        gap: 1.5rem;
+      }
+      .logo-footer-menarini { height: 28px; }
+      .logo-footer-alflorex { height: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="main-content">
+    <div class="rsvp-card">
+      
+      <!-- BLOQUE DE REGISTRO PRINCIPAL -->
+      <div id="registration-block" class="fade-wrapper">
+        <div class="brand-header">
+          <!-- Cuadrícula Superior con Masticable y Balance -->
+          <div class="top-products-grid">
+            <img src="masticable.png" alt="Alflorex Masticable" class="logo-product">
+            <img src="balance.png" alt="Alflorex Balance" class="logo-product">
+          </div>
+          <!-- Logo del infinito justo debajo de los 2 anteriores -->
+          <img src="infinito.png" alt="Microbiota - Cerebro" class="logo-infinite">
+        </div>
+
+        <form id="form-alflorex" onsubmit="executeRegistration(event)">
+          <div class="field-group">
+            <label for="user-name">Nombre Completo</label>
+            <input type="text" id="user-name" required placeholder="Ingresa tu nombre completo">
+          </div>
+          
+          <div class="field-group">
+            <label for="user-email">Correo electrónico</label>
+            <input type="email" id="user-email" required placeholder="ejemplo@correo.com">
+          </div>
+
+          <div class="field-group">
+            <label for="user-phone">Teléfono Celular / Whatsapp</label>
+            <input type="tel" id="user-phone" required placeholder="Ej. 5512345678">
+          </div>
+
+          <div class="field-group">
+            <label for="user-spec">Especialidad</label>
+            <input type="text" id="user-spec" required placeholder="Ej. Gastroenterología">
+          </div>
+
+          <button type="submit" class="btn-submit">Confirmar Asistencia</button>
+        </form>
+
+        <div id="panel-error-reg" class="alert-error hidden"></div>
+      </div>
+
+      <!-- PANTALLA DE ÉXITO / CONFIRMACIÓN -->
+      <div id="success-block" class="success-screen">
+        <div class="brand-header">
+          <div class="top-products-grid">
+            <img src="masticable.png" alt="Alflorex Masticable" class="logo-product">
+            <img src="balance.png" alt="Alflorex Balance" class="logo-product">
+          </div>
+        </div>
+        
+        <svg class="success-icon-svg" viewBox="0 0 52 52">
+          <circle class="svg-circle" cx="26" cy="26" r="25" />
+          <path class="svg-check" d="M14.1 27.2l7.1 7.2 16.7-16.8" />
+        </svg>
+
+        <h2 style="color: var(--text-main); margin: 0 0 1rem 0; font-weight: 600;">¡Registro Confirmado!</h2>
+        
+        <p class="formatted-text" id="success-text-recipient"></p>
+        
+        <div class="folio-box">
+          <div class="folio-title">Folio Personal de Acceso</div>
+          <div class="folio-code" id="lbl-folio">ALF-0000</div>
+        </div>
+
+        <p class="formatted-text" style="font-size: 0.9rem;">
+          Por favor, conserve este folio, ya que le será requerido<br>
+          para validar su acceso individual el día del evento.
+        </p>
+
+        <p class="formatted-text" style="color: #2b9348; font-weight: 500; font-size: 0.9rem; margin-top: 1rem;">
+          ✓ El folio de confirmación ha sido enviado<br>
+          a su correo electrónico.
+        </p>
+
+        <button type="button" class="btn-submit btn-secondary" id="btn-download-trigger" onclick="downloadCardAsImage()">
+          <svg viewBox="0 0 24 24" style="width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; margin-right:5px; vertical-align:middle;">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          Descargar Folio
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- PLECA INFERIOR: Menarini a la izquierda, Alflorex a la derecha -->
+  <footer class="site-footer">
+    <div class="footer-logos-container">
+      <img src="menarini.png" alt="Menarini México" class="logo-footer-menarini">
+      <img src="alflorex.png" alt="Alflorex" class="logo-footer-alflorex">
+    </div>
+  </footer>
+
+  <script>
+    function storageRetrieve() {
+      const currentData = localStorage.getItem('alflorex_rsvp_data');
+      return currentData ? JSON.parse(currentData) : [];
+    }
+
+    function generateRandomFolio() {
+      const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let result = '';
+      for (let i = 0; i < 4; i++) {
+        result += characters.charAt(Math.floor(Math.random() * characters.length));
+      }
+      return `ALF-${result}`;
+    }
+
+    function executeRegistration(e) {
+      e.preventDefault();
+      
+      const name = document.getElementById('user-name').value.trim();
+      const email = document.getElementById('user-email').value.trim();
+      const phone = document.getElementById('user-phone').value.trim();
+      const spec = document.getElementById('user-spec').value.trim();
+      
+      const regBlock = document.getElementById('registration-block');
+      const successBlock = document.getElementById('success-block');
+      const errorPanel = document.getElementById('panel-error-reg');
+
+      const dataList = storageRetrieve();
+      
+      const alreadyRegistered = dataList.some(item => 
+        item.email.toLowerCase() === email.toLowerCase() || 
+        item.phone === phone
+      );
+
+      if (alreadyRegistered) {
+        errorPanel.textContent = "Este correo electrónico o número telefónico ya se encuentra registrado.";
+        errorPanel.classList.remove('hidden');
+        return;
+      }
+
+      const folioGenerated = generateRandomFolio();
+
+      dataList.push({ name, email, phone, spec, folio: folioGenerated, attended: false });
+      localStorage.setItem('alflorex_rsvp_data', JSON.stringify(dataList));
+
+      document.getElementById('lbl-folio').textContent = folioGenerated;
+      
+      document.getElementById('success-text-recipient').innerHTML = `
+        Estimado(a) <strong>${name}</strong>, su asistencia<br>
+        ha sido confirmada con éxito.
+      `;
+
+      document.getElementById('btn-download-trigger').setAttribute('data-name', name);
+      document.getElementById('btn-download-trigger').setAttribute('data-folio', folioGenerated);
+
+      regBlock.classList.add('fade-out');
+
+      setTimeout(() => {
+        successBlock.classList.add('visible');
+      }, 400);
+    }
+
+    function downloadCardAsImage() {
+      const downloadBtn = document.getElementById('btn-download-trigger');
+      const doctorName = downloadBtn.getAttribute('data-name') || 'Asistente';
+      const folioCode = downloadBtn.getAttribute('data-folio') || 'ALF-0000';
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#f4f8fb';
+      ctx.fillRect(0, 0, 600, 400);
+
+      ctx.fillStyle = '#0066a7';
+      ctx.fillRect(0, 0, 600, 15);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#004d80';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText('ALFLOREX', 300, 55);
+      
+      ctx.font = '600 12px Inter, sans-serif';
+      ctx.fillStyle = '#557c96';
+      ctx.fillText('COMPROBANTE ELECTRÓNICO DE REGISTRO', 300, 85);
+
+      ctx.strokeStyle = '#d2e2ed';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(80, 115);
+      ctx.lineTo(520, 115);
+      ctx.stroke();
+
+      ctx.fillStyle = '#004d80';
+      ctx.font = '500 18px Inter, sans-serif';
+      ctx.fillText(`Estimado(a) ${doctorName},`, 300, 155);
+      ctx.font = '14px Inter, sans-serif';
+      ctx.fillStyle = '#334e68';
+      ctx.fillText('su asistencia ha sido confirmada con éxito.', 300, 185);
+
+      ctx.fillStyle = '#0066a7';
+      ctx.beginPath();
+      ctx.roundRect(170, 220, 260, 75, 14);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.font = '600 10px Inter, sans-serif';
+      ctx.fillText('FOLIO PERSONAL DE ACCESO', 300, 240);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px Inter, sans-serif';
+      ctx.fillText(folioCode, 300, 268);
+
+      ctx.fillStyle = '#7792a8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillText('Presente este código digital el día del evento para validar su acceso.', 300, 340);
+
+      try {
+        const imageURL = canvas.toDataURL("image/png");
+        const downloadLink = document.createElement('a');
+        downloadLink.href = imageURL;
+        downloadLink.download = `Alflorex_Comprobante_${folioCode}.png`;
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+      } catch (err) {
+        alert("Por favor, tome una captura de pantalla de su folio.");
+      }
+    }
+  </script>
+</body>
+</html>
