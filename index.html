@@ -13,7 +13,7 @@
     :root {
       --alflorex-blue: #0066a7;
       --alflorex-btn-hover: #00558c;
-      --glass-card-bg: rgba(255, 255, 255, 0.9);
+      --glass-card-bg: rgba(255, 255, 255, 0.82);
       --glass-border: rgba(255, 255, 255, 0.6);
       --text-main: #004d80;
       --text-muted: #557c96;
@@ -45,19 +45,18 @@
 
     .rsvp-card {
       width: 100%;
-      max-width: 600px;
-      background: rgba(255, 255, 255, 0.42);
+      max-width: 620px;
+      background: var(--glass-card-bg);
       backdrop-filter: blur(15px);
       -webkit-backdrop-filter: blur(15px);
       border: 1px solid var(--glass-border);
       border-radius: 28px;
-      box-shadow: 0 15px 35px rgba(0, 50, 90, 0.1);
-      padding: 2.5rem 2.2rem;
+      box-shadow: 0 15px 35px rgba(0, 50, 90, 0.08);
+      padding: 2.5rem 2.5rem;
       box-sizing: border-box;
       position: relative;
     }
 
-    /* --- CONTENEDOR DE LOGOS SUPERIORES --- */
     .brand-header {
       display: flex;
       flex-direction: column;
@@ -81,7 +80,7 @@
     }
 
     .logo-infinite {
-      max-width: 630px;
+      max-width: 350px;
       width: 100%;
       height: auto;
       margin-top: 0.5rem;
@@ -251,7 +250,6 @@
     @keyframes stroke-anim { 100% { stroke-dashoffset: 0; } }
     @keyframes check-anim { 100% { stroke-dashoffset: 0; } }
 
-    /* --- PLECA INFERIOR / FOOTER CON LOGOS --- */
     .site-footer {
       flex-shrink: 0;
       background: #ffffff;
@@ -267,7 +265,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3rem; /* Espacio entre Menarini y Alflorex */
+      gap: 3rem;
       width: 100%;
       max-width: 500px;
     }
@@ -294,6 +292,14 @@
       .logo-footer-menarini { height: 28px; }
       .logo-footer-alflorex { height: 24px; }
     }
+
+    @media (max-width: 900px) {
+      body {
+        background-size: cover !important;
+        background-position: center bottom !important;
+        background-attachment: scroll !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -304,12 +310,10 @@
       <!-- BLOQUE DE REGISTRO PRINCIPAL -->
       <div id="registration-block" class="fade-wrapper">
         <div class="brand-header">
-          <!-- Cuadrícula Superior con Masticable y Balance -->
           <div class="top-products-grid">
             <img src="masticable.png" alt="Alflorex Masticable" class="logo-product">
             <img src="balance.png" alt="Alflorex Balance" class="logo-product">
           </div>
-          <!-- Logo del infinito justo debajo de los 2 anteriores -->
           <img src="infinito.png" alt="Microbiota - Cerebro" class="logo-infinite">
         </div>
 
@@ -386,7 +390,6 @@
     </div>
   </main>
 
-  <!-- PLECA INFERIOR: Menarini a la izquierda, Alflorex a la derecha -->
   <footer class="site-footer">
     <div class="footer-logos-container">
       <img src="menarini.png" alt="Menarini México" class="logo-footer-menarini">
@@ -463,68 +466,100 @@
 
       const canvas = document.createElement('canvas');
       canvas.width = 600;
-      canvas.height = 400;
+      canvas.height = 450;
       const ctx = canvas.getContext('2d');
 
       ctx.fillStyle = '#f4f8fb';
-      ctx.fillRect(0, 0, 600, 400);
+      ctx.fillRect(0, 0, 600, 450);
 
       ctx.fillStyle = '#0066a7';
       ctx.fillRect(0, 0, 600, 15);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      ctx.fillStyle = '#004d80';
-      ctx.font = 'bold 22px Inter, sans-serif';
-      ctx.fillText('ALFLOREX', 300, 55);
+      const imgMasticable = new Image();
+      const imgBalance = new Image();
       
-      ctx.font = '600 12px Inter, sans-serif';
-      ctx.fillStyle = '#557c96';
-      ctx.fillText('COMPROBANTE ELECTRÓNICO DE REGISTRO', 300, 85);
+      // Habilitar crossOrigin para permitir descargas seguras en GitHub
+      imgMasticable.crossOrigin = "anonymous";
+      imgBalance.crossOrigin = "anonymous";
+      
+      let loadedImagesCount = 0;
+      function imageLoadedCallback() {
+        loadedImagesCount++;
+        if (loadedImagesCount === 2) {
+          renderCanvasRest();
+        }
+      }
 
-      ctx.strokeStyle = '#d2e2ed';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(80, 115);
-      ctx.lineTo(520, 115);
-      ctx.stroke();
+      imgMasticable.onload = imageLoadedCallback;
+      imgBalance.onload = imageLoadedCallback;
 
-      ctx.fillStyle = '#004d80';
-      ctx.font = '500 18px Inter, sans-serif';
-      ctx.fillText(`Estimado(a) ${doctorName},`, 300, 155);
-      ctx.font = '14px Inter, sans-serif';
-      ctx.fillStyle = '#334e68';
-      ctx.fillText('su asistencia ha sido confirmada con éxito.', 300, 185);
+      // Caída controlada si estás probando de forma puramente local (file:///)
+      imgMasticable.onerror = renderCanvasRest;
+      imgBalance.onerror = renderCanvasRest;
 
-      ctx.fillStyle = '#0066a7';
-      ctx.beginPath();
-      ctx.roundRect(170, 220, 260, 75, 14);
-      ctx.fill();
+      imgMasticable.src = 'masticable.png';
+      imgBalance.src = 'balance.png';
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.font = '600 10px Inter, sans-serif';
-      ctx.fillText('FOLIO PERSONAL DE ACCESO', 300, 240);
+      function renderCanvasRest() {
+        try {
+          if (imgMasticable.complete && imgMasticable.naturalWidth !== 0) {
+            ctx.drawImage(imgMasticable, 160, 40, 130, 38);
+          }
+          if (imgBalance.complete && imgBalance.naturalWidth !== 0) {
+            ctx.drawImage(imgBalance, 310, 40, 130, 38);
+          }
+        } catch(e) {
+          // Ignora el error de carga local para que continúe pintando los textos
+        }
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 26px Inter, sans-serif';
-      ctx.fillText(folioCode, 300, 268);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        ctx.font = '600 11px Inter, sans-serif';
+        ctx.fillStyle = '#557c96';
+        ctx.fillText('COMPROBANTE ELECTRÓNICO DE REGISTRO', 300, 110);
 
-      ctx.fillStyle = '#7792a8';
-      ctx.font = '11px Inter, sans-serif';
-      ctx.fillText('Presente este código digital el día del evento para validar su acceso.', 300, 340);
+        ctx.strokeStyle = '#d2e2ed';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(80, 135);
+        ctx.lineTo(520, 135);
+        ctx.stroke();
 
-      try {
-        const imageURL = canvas.toDataURL("image/png");
-        const downloadLink = document.createElement('a');
-        downloadLink.href = imageURL;
-        downloadLink.download = `Alflorex_Comprobante_${folioCode}.png`;
-        document.body.appendChild(downloadLink);
-        downloadLink.click();
-        document.body.removeChild(downloadLink);
-      } catch (err) {
-        alert("Por favor, tome una captura de pantalla de su folio.");
+        ctx.fillStyle = '#004d80';
+        ctx.font = '500 18px Inter, sans-serif';
+        ctx.fillText(`Estimado(a) ${doctorName},`, 300, 180);
+        ctx.font = '14px Inter, sans-serif';
+        ctx.fillStyle = '#334e68';
+        ctx.fillText('su asistencia ha sido confirmada con éxito.', 300, 210);
+
+        ctx.fillStyle = '#0066a7';
+        ctx.beginPath();
+        ctx.roundRect(170, 250, 260, 75, 14);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.fillText('FOLIO PERSONAL DE ACCESO', 300, 270);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.fillText(folioCode, 300, 298);
+
+        ctx.fillStyle = '#7792a8';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.fillText('Presente este código digital el día del evento para validar su acceso.', 300, 385);
+
+        try {
+          const imageURL = canvas.toDataURL("image/png");
+          const downloadLink = document.createElement('a');
+          downloadLink.href = imageURL;
+          downloadLink.download = `Alflorex_Comprobante_${folioCode}.png`;
+          document.body.appendChild(downloadLink);
+          downloadLink.click();
+          document.body.removeChild(downloadLink);
+        } catch (err) {
+        }
       }
     }
   </script>
